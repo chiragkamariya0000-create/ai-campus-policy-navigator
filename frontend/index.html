@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Campus Policy Navigator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    header .logo { font-size: 2rem; }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* Upload Section */
+    .card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      border: 1px solid #334155;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #60a5fa;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .upload-zone {
+      border: 2px dashed #334155;
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .upload-zone:hover { border-color: #3b82f6; background: #1a2744; }
+    .upload-zone.dragover { border-color: #60a5fa; background: #172554; }
+
+    .upload-zone p { color: #94a3b8; font-size: 0.9rem; margin-top: 8px; }
+
+    #fileInput { display: none; }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #1e3a5f; color: #4b5563; cursor: not-allowed; }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger { background: #7f1d1d; color: #fca5a5; }
+    .btn-danger:hover { background: #991b1b; }
+
+    /* Policy list */
+    #policyList { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .policy-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f2040;
+      border: 1px solid #1e40af;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .policy-tag span { color: #93c5fd; }
+
+    /* Ask Section */
+    .ask-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    #questionInput {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      color: #e2e8f0;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #questionInput:focus { border-color: #3b82f6; }
+    #questionInput::placeholder { color: #475569; }
+
+    /* Answer Card */
+    #answerSection { display: none; }
+
+    .answer-card {
+      background: linear-gradient(135deg, #0c1f3f, #0f172a);
+      border: 1px solid #1d4ed8;
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .answer-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .confidence-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .conf-high { background: #14532d; color: #86efac; }
+    .conf-medium { background: #713f12; color: #fcd34d; }
+    .conf-low { background: #450a0a; color: #fca5a5; }
+
+    .answer-text {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .citation {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      color: #93c5fd;
+    }
+
+    .related-section {
+      margin-top: 20px;
+      border-top: 1px solid #1e293b;
+      padding-top: 16px;
+    }
+
+    .related-section h4 {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .related-item {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      border-left: 3px solid #334155;
+    }
+
+    .related-item strong { color: #60a5fa; display: block; margin-bottom: 4px; }
+
+    /* Loader */
+    .loader {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #60a5fa;
+      font-size: 0.9rem;
+      padding: 16px 0;
+    }
+
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid #1e3a8a;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 30px; right: 30px;
+      background: #1e3a8a;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      z-index: 999;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast.error { background: #7f1d1d; }
+
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .status-bar {
+      text-align: center;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🏛️</div>
+  <div>
+    <h1>AI Campus Policy Navigator</h1>
+    <p>Ask any question — get instant answers from official policy documents</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Upload Card -->
+  <div class="card">
+    <h2>📄 Step 1 — Upload Policy Documents</h2>
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div style="font-size:2.5rem">📑</div>
+      <p>Click or drag & drop PDF policy documents here</p>
+      <p style="font-size:0.75rem; color:#475569; margin-top:6px">(hostel rules, exam policies, fee structure, etc.)</p>
+    </div>
+    <input type="file" id="fileInput" accept=".pdf" multiple />
+    <div id="policyList"></div>
+  </div>
+
+  <!-- Ask Card -->
+  <div class="card">
+    <h2>🤖 Step 2 — Ask Your Policy Question</h2>
+    <div class="ask-row">
+      <input
+        type="text"
+        id="questionInput"
+        placeholder="e.g. What is the fine for late fee payment?"
+        onkeydown="if(event.key==='Enter') askQuestion()"
+      />
+      <button class="btn btn-primary" onclick="askQuestion()" id="askBtn">Ask AI</button>
+    </div>
+    <div id="loader" style="display:none" class="loader">
+      <div class="spinner"></div> Searching through policy documents...
+    </div>
+  </div>
+
+  <!-- Answer Section -->
+  <div id="answerSection">
+    <div class="answer-card" id="answerCard"></div>
+  </div>
+
+  <div class="status-bar">
+    <span class="dot"></span> Connected to backend at <span id="backendUrl">http://localhost:8000</span>
+    &nbsp;|&nbsp; Documents loaded: <span id="docCount">0</span>
+  </div>
+
+</div>
+
+<script>
+  const API = "http://localhost:8000";
+
+  // ── Upload ──────────────────────────────────────────────────────────────────
+  const uploadZone = document.getElementById("uploadZone");
+
+  uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.classList.add("dragover"); });
+  uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+  uploadZone.addEventListener("drop", e => {
+    e.preventDefault();
+    uploadZone.classList.remove("dragover");
+    [...e.dataTransfer.files].forEach(uploadFile);
+  });
+
+  document.getElementById("fileInput").addEventListener("change", e => {
+    [...e.target.files].forEach(uploadFile);
+  });
+
+  async function uploadFile(file) {
+    if (!file.name.endsWith(".pdf")) { showToast("Only PDF files allowed", true); return; }
+    const form = new FormData();
+    form.append("file", file);
+    try {
+      const res = await fetch(`${API}/upload`, { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail);
+      showToast(`✅ Uploaded: ${file.name} (${data.pages_extracted} pages)`);
+      refreshPolicies();
+    } catch (e) {
+      showToast(`Upload failed: ${e.message}`, true);
+    }
+  }
+
+  async function refreshPolicies() {
+    try {
+      const res = await fetch(`${API}/policies`);
+      const data = await res.json();
+      document.getElementById("docCount").textContent = data.total_documents;
+      const list = document.getElementById("policyList");
+      list.innerHTML = data.policies.map(p => `
+        <div class="policy-tag">
+          <span>📄 ${p.filename}</span>
+          <span style="color:#475569">${p.pages} pages</span>
+          <button class="btn btn-danger btn-sm" onclick="deletePolicy('${p.filename}')">✕</button>
+        </div>
+      `).join("");
+    } catch (e) {}
+  }
+
+  async function deletePolicy(filename) {
+    await fetch(`${API}/policies/${encodeURIComponent(filename)}`, { method: "DELETE" });
+    showToast(`Removed: ${filename}`);
+    refreshPolicies();
+  }
+
+  // ── Ask ─────────────────────────────────────────────────────────────────────
+  async function askQuestion() {
+    const question = document.getElementById("questionInput").value.trim();
+    if (!question) { showToast("Please type a question first", true); return; }
+
+    document.getElementById("loader").style.display = "flex";
+    document.getElementById("answerSection").style.display = "none";
+    document.getElementById("askBtn").disabled = true;
+
+    try {
+      const res = await fetch(`${API}/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, top_k: 3 })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail);
+      renderAnswer(question, data);
+    } catch (e) {
+      showToast(`Error: ${e.message}`, true);
+    } finally {
+      document.getElementById("loader").style.display = "none";
+      document.getElementById("askBtn").disabled = false;
+    }
+  }
+
+  function renderAnswer(question, data) {
+    const confClass = { high: "conf-high", medium: "conf-medium", low: "conf-low" }[data.confidence] || "conf-low";
+
+    let relatedHtml = "";
+    if (data.related_sections && data.related_sections.length > 0) {
+      relatedHtml = `
+        <div class="related-section">
+          <h4>Related Policy Sections</h4>
+          ${data.related_sections.map(r => `
+            <div class="related-item">
+              <strong>📄 ${r.source} — Page ${r.page}</strong>
+              ${r.preview}
+            </div>
+          `).join("")}
+        </div>`;
+    }
+
+    document.getElementById("answerCard").innerHTML = `
+      <div class="answer-header">
+        <span style="font-size:1.4rem">🎓</span>
+        <div style="flex:1">
+          <div style="font-size:0.78rem; color:#64748b; margin-bottom:4px">YOUR QUESTION</div>
+          <div style="font-weight:600; color:#e2e8f0">${question}</div>
+        </div>
+        <span class="confidence-badge ${confClass}">${data.confidence} confidence</span>
+      </div>
+      <div class="answer-text">${data.answer}</div>
+      ${data.source ? `
+        <div class="citation">
+          📌 Source: <strong>${data.source}</strong> &nbsp;|&nbsp; Page <strong>${data.page}</strong>
+        </div>` : ""}
+      ${relatedHtml}
+    `;
+
+    document.getElementById("answerSection").style.display = "block";
+    document.getElementById("answerSection").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // ── Toast ───────────────────────────────────────────────────────────────────
+  function showToast(msg, isError = false) {
+    const t = document.createElement("div");
+    t.className = `toast${isError ? " error" : ""}`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  // Init
+  refreshPolicies();
+</script>
+</body>
+</html>
